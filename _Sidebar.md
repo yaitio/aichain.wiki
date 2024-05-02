@@ -1,5 +1,5 @@
 **Introduction**
-* [Project Overview](https://github.com/yaitio/aichain/wiki)
+* [Overview](https://github.com/yaitio/aichain/wiki)
 * [Features](Features)
 * [Supported Models](Supported-Models)
 
