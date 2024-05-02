@@ -9,6 +9,6 @@
 * [Quick Start](Quick-Start)
 
 **Usage**
-* Role-based operations
-* Creating the chain
-* Advanced Features
+* [Role-based operations](Role-based-operations)
+* [Creating the chain](Creating-the-chain)
+* [Advanced Features](Advanced-Features)
