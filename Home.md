@@ -12,8 +12,9 @@ Moreover, while there are resources and libraries dedicated to solving specific 
 
 aichain aims to address these challenges by providing a simple, scalable, and user-friendly toolset that connects with multiple cloud-based AI models without requiring extensive knowledge of their APIs. The key goals are:
 
-* Simplicity: By focusing on a role-based approach, aichain makes it easy to perform complex AI tasks without extensive setup or configuration.
-* Scalability: The library is designed to grow with your needs, allowing you to add or modify roles to meet your specific requirements.
-* Efficiency: aichain handles the behind-the-scenes details like prompt-engineering and API integration, enabling you to focus on delivering high-quality results without worrying about the underlying infrastructure.
-* Cost-Effectiveness: With aichain, you can choose the most appropriate AI model for your needs, allowing you to balance performance and cost.
-* With aichain, users can quickly implement AI-driven functionalities into their applications, focusing on what matters most: creating value without getting bogged down by the intricacies of individual AI models.
+* **Simplicity**: By focusing on a role-based approach, aichain makes it easy to perform complex AI tasks without extensive setup or configuration.
+* **Scalability**: The library is designed to grow with your needs, allowing you to add or modify roles to meet your specific requirements.
+* **Efficiency**: aichain handles the behind-the-scenes details like prompt-engineering and API integration, enabling you to focus on delivering high-quality results without worrying about the underlying infrastructure.
+* **Cost-Effectiveness**: With aichain, you can choose the most appropriate AI model for your needs, allowing you to balance performance and cost.
+
+With aichain, users can quickly implement AI-driven functionalities into their applications, focusing on what matters most: creating value without getting bogged down by the intricacies of individual AI models.
