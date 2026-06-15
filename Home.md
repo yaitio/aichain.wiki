@@ -1,20 +1,137 @@
-# What is aichain?
+# aichain 2.0
 
-aichain is a Python library designed to simplify the creation of applications that leverage cloud-based AI models. The library provides a straightforward interface for working with a variety of AI services, abstracting away the complexity of dealing with individual APIs and model-specific quirks. By focusing on a role-based architecture, aichain allows users to perform specific tasks like creating logos, generating cold emails, or preparing presentations with ease.
+**The AI Gateway For Developers**
 
-# Why aichain?
+Text, image, and video — route to any AI model through a single, centralized interface. Write your logic once; swap providers without changing a line of code.
 
-Today, the AI landscape is filled with a wide variety of models, each excelling in different areas—some are renowned for their accuracy, some for their speed, while others are known for their cost-effectiveness. Keeping up with these models, understanding their unique APIs, and managing prompt engineering can be time-consuming and tedious for developers and businesses alike.
+---
 
-Moreover, while there are resources and libraries dedicated to solving specific AI-related problems, they often fall short due to limitations in flexibility, scalability, or a lack of robust prompt-engineering. As a result, users may find themselves struggling to obtain consistent results or adapting to frequent changes in individual models.
+## What it is
 
-# The Goal of aichain
+aichain is a pure-Python library that sits between your application and the AI providers you use. It normalises the differences between OpenAI, Anthropic, Google, xAI, Perplexity, Kimi, and DeepSeek into one universal interface, then gives you programmable building blocks to compose those models into pipelines, tools, and autonomous agents.
 
-aichain aims to address these challenges by providing a simple, scalable, and user-friendly toolset that connects with multiple cloud-based AI models without requiring extensive knowledge of their APIs. The key goals are:
+```
+Your code
+    │
+    ▼
+┌──────────────────── aichain gateway ────────────────────────┐
+│                                                              │
+│   Model("gpt-4o")          Model("claude-opus-4-6")         │
+│   Model("gemini-2.0-flash") Model("grok-3")                 │
+│   Model("sonar-pro")        Model("gpt-image-1")            │
+│                                                              │
+│   Skills · Tools · Chains · Agents                          │
+└──────────────────────────────────────────────────────────────┘
+    │           │           │           │
+    ▼           ▼           ▼           ▼
+ OpenAI    Anthropic     Google       xAI    Perplexity
+```
 
-* **Simplicity**: By focusing on a role-based approach, aichain makes it easy to perform complex AI tasks without extensive setup or configuration.
-* **Scalability**: The library is designed to grow with your needs, allowing you to add or modify roles to meet your specific requirements.
-* **Efficiency**: aichain handles the behind-the-scenes details like prompt-engineering and API integration, enabling you to focus on delivering high-quality results without worrying about the underlying infrastructure.
-* **Cost-Effectiveness**: With aichain, you can choose the most appropriate AI model for your needs, allowing you to balance performance and cost.
+---
 
-With aichain, users can quickly implement AI-driven functionalities into their applications, focusing on what matters most: creating value without getting bogged down by the intricacies of individual AI models.
+## One interface. Every provider.
+
+```python
+from yait_aichain.models import Model
+from yait_aichain.skills import Skill
+
+skill = Skill(
+    model  = Model("claude-sonnet-4-6"),   # ← swap this for any model below
+    input  = {"messages": [
+        {"role": "user", "parts": [{"type": "text", "text": "Summarise: {text}"}]}
+    ]},
+    output = {"modalities": ["text"], "format": {"type": "text"}},
+)
+
+result = skill.run(variables={"text": "Your content here..."})
+```
+
+Change the model name — nothing else changes:
+
+```python
+Model("gpt-4o")              # OpenAI
+Model("claude-sonnet-4-6")   # Anthropic
+Model("gemini-2.0-flash")    # Google
+Model("grok-3")              # xAI
+Model("sonar-pro")           # Perplexity (with live web search)
+Model("gpt-image-1")         # OpenAI image generation
+Model("kimi-k2.5")           # Kimi
+Model("deepseek-chat")       # DeepSeek
+```
+
+---
+
+## What the gateway routes
+
+| Modality | Supported providers |
+|---|---|
+| **Text → Text** | OpenAI, Anthropic, Google, xAI, Perplexity, Kimi, DeepSeek |
+| **Text → Image** | OpenAI (gpt-image-1), Google (Imagen via Gemini), xAI (Aurora) |
+| **Image → Text** | OpenAI, Anthropic, Google, xAI, Kimi (k2.5) |
+| **Text → Search** | Perplexity (sonar), OpenAI web search, Brave, SerpAPI |
+
+---
+
+## Why a gateway instead of calling providers directly?
+
+| Without aichain | With aichain |
+|---|---|
+| Different request format per provider | One universal message format for all |
+| Different response parsing per provider | One `skill.run()` returns clean Python |
+| Switching models requires rewriting code | Change the model name, nothing else |
+| Building pipelines is manual glue code | Chain wires steps together automatically |
+| LLMs truncate long document outputs | Sectional generation — no length limits |
+| Complex research tasks need custom agents | Agent handles planning, tools, reflection |
+
+---
+
+## The programmable layer
+
+The gateway becomes useful through five building blocks you compose in plain Python:
+
+**[Model](Model)** — the routing layer. Auto-detects the provider from the model name and handles all serialisation differences.
+
+**[Skill](Skill)** — a reusable task: one model + one prompt template + one output format. Supports text, JSON, and validated JSON Schema outputs.
+
+**[Tool](Tools)** — a Python function with a declared interface. Connects the gateway to the real world: web search, file conversion, external APIs.
+
+**[Chain](Chain)** — a sequential pipeline. Each step's output flows forward as named variables. Mixes Skills, Tools, and Agents freely.
+
+**[Pool](Pool)** — run one Skill or Chain across many inputs in parallel. Total time is the slowest item, not the sum.
+
+**[Agent](Agent)** — an autonomous engine that plans, acts with tools, reflects, and replans. Runs inside a Chain or standalone.
+
+**[State](State)** — suspend a Chain or Agent until an external signal (human, webhook, cron) and resume later, even in another process.
+
+---
+
+## What's in the box
+
+**8 providers** — OpenAI, Anthropic, Google AI, xAI, Perplexity, Kimi, DeepSeek, Qwen
+
+**Built-in tools** — web search (Perplexity, Brave, SerpAPI, OpenAI), file conversion (Markdown / HTML / PDF / text), speech (TTS / STT), embeddings, vector DB, REST API, and `Wait` / `Gate` suspend tools
+
+**Sectional document generation** — produce documents of any length without hitting output token limits. Each section is an independent model call; sections are assembled in order at the end.
+
+**Multilingual search** — Professional and Expert pipelines automatically search in the local language(s) of the target geography alongside English.
+
+**Full persistence** — Skills and Chains serialise to YAML. API keys are never stored.
+
+---
+
+## Requirements
+
+- Python 3.10+
+- At least one provider API key
+- `pip install pyyaml` for YAML save/load
+
+See [Installation](Installation) for optional dependencies and setup.
+
+---
+
+## Where to go next
+
+- **Set up and verify** → [Installation](Installation)
+- **First working example** → [Quickstart](Quickstart)
+- **Understand the design** → [Concepts](Concepts)
+- **All model options** → [Models](Model)

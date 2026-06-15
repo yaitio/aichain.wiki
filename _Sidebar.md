@@ -1,14 +1,22 @@
-**Introduction**
-* [Overview](https://github.com/yaitio/aichain/wiki)
-* [Features](Features)
-* [Supported Models](Supported-Models)
+### yait-aichain
+[[Home]]
 
-**Getting Started**
-* [Prerequisites](Prerequisites)
-* [Installation](Installation)
-* [Quick Start](Quick-Start)
+**Get started**
+- [[Quickstart]]
+- [[Installation]]
+- [[Concepts]]
 
-**Usage**
-* [Role-based operations](Role-based-operations)
-* [Creating the chain](Creating-the-chain)
-* [Advanced Features](Advanced-Features)
+**Primitives**
+- [[Skill]]
+- [[Model]]
+- [[Chain]]
+- [[Pool]]
+- [[Agent]]
+- [[Tools]]
+- [[State]]
+
+**Reference**
+- [[Model-Registry]]
+
+---
+[GitHub repo](https://github.com/yaitio/aichain) · [PyPI](https://pypi.org/project/yait-aichain/)
