@@ -195,5 +195,6 @@ phase, the Chain handles the rest. See [Agent as a Chain step](https://github.co
 
 - [Configuration](https://github.com/yaitio/aichain/blob/main/docs/agents/configuration.md) — tools, executors, persona, modes in depth.
 - [Memory](https://github.com/yaitio/aichain/blob/main/docs/agents/memory.md) — shared step state and persistent cross-run memory.
+- [Observability & control](observability.md) — hooks, events, the permission matrix, tool-call repair.
 - [State](State) — suspend/resume, stores, `Wait`/`Gate`.
 - [Agent as a Chain step](https://github.com/yaitio/aichain/blob/main/docs/agents/agent-as-chain-step.md).
