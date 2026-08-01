@@ -5,6 +5,7 @@
 - [[Quickstart]]
 - [[Installation]]
 - [[Concepts]]
+- [[Private-Models]]
 
 **Primitives**
 - [[Skill]]
