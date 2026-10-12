@@ -1,138 +1,107 @@
-# aichain 2.0
+# aichain
 
-**The AI Gateway For Developers**
+**The provider-agnostic AI toolkit for Python.**
 
-Text, image, and video — route to any AI model through a single, centralized interface. Write your logic once; swap providers without changing a line of code.
-
----
-
-## What it is
-
-aichain is a pure-Python library that sits between your application and the AI providers you use. It normalises the differences between the providers listed below — and a private server of your own (vLLM, Ollama, LM Studio), where nothing leaves your perimeter — into one universal interface, then gives you programmable building blocks to compose those models into pipelines, tools, and autonomous agents.
-
-```
-Your code
-    │
-    ▼
-┌──────────────────── aichain gateway ────────────────────────┐
-│                                                              │
-│   Model("gpt-4o")          Model("claude-opus-4-6")         │
-│   Model("gemini-2.0-flash") Model("grok-3")                 │
-│   Model("sonar-pro")        Model("gpt-image-1")            │
-│                                                              │
-│   Skills · Tools · Chains · Agents                          │
-└──────────────────────────────────────────────────────────────┘
-    │           │           │           │
-    ▼           ▼           ▼           ▼
- OpenAI    Anthropic     Google       xAI    Perplexity
-```
-
----
-
-## One interface. Every provider.
+Let your coding agent write your agents. Ship the code you tested. Leave any
+provider with one word. Pipelines and agents, small enough for Claude Code,
+Codex or Cursor to learn from one file and build on.
 
 ```python
-from yait_aichain.models import Model
-from yait_aichain.skills import Skill
+from yait_aichain import Model, Skill
 
 skill = Skill(
-    model  = Model("claude-sonnet-4-6"),   # ← swap this for any model below
-    input  = {"messages": [
-        {"role": "user", "parts": [{"type": "text", "text": "Summarise: {text}"}]}
-    ]},
-    output = {"modalities": ["text"], "format": {"type": "text"}},
+    model  = Model("claude-haiku-5-5"),   # change this one word to switch providers
+    input  = {"messages": [{"role": "user", "parts": ["Summarise: {text}"]}]},
 )
 
 result = skill.run(variables={"text": "Your content here..."})
 ```
 
-Change the model name — nothing else changes:
+---
 
-```python
-Model("gpt-4o")              # OpenAI
-Model("claude-sonnet-4-6")   # Anthropic
-Model("gemini-2.0-flash")    # Google
-Model("grok-3")              # xAI
-Model("sonar-pro")           # Perplexity (with live web search)
-Model("gpt-image-1")         # OpenAI image generation
-Model("kimi-k2.5")           # Kimi
-Model("deepseek-chat")       # DeepSeek
-```
+## Three promises
+
+**Your coding agent writes the agents.** The whole contract is one 26 KB
+`llms.txt`, and one plugin for Claude Code, Codex and Cursor carries it with
+twenty worked recipes. On twenty tasks the docs were not written against, a
+small model with the docs passed 15 in all three tries and Claude Code passed
+19; on eleven for what 3.x added, both passed all eleven; without the docs the
+same small model passed none of an earlier twenty.
+[How it was measured →](with-your-agent.md#how-well-it-works)
+
+**The code you tested is the code you ship.** Only what you inject changes
+between a laptop and production: where state is stored, whose keys are used,
+what starts the run. A run that waits for a person or a webhook
+[parks and resumes](State) in another process; an agent's state
+is its conversation, so one turn fits one serverless call; spending stops at a
+ceiling in dollars; keys can be resolved per request, per tenant.
+
+**No provider owns your code.** Switching provider is changing the model name.
+When the new one cannot do what you asked, the result says what was adapted or
+dropped — [what each provider does with each option](reference/parameters.md).
 
 ---
 
-## What the gateway routes
+## What you build with it
+
+**Deterministic pipelines.** [Skill](Skill) — one model call
+with a template and an output format. [Chain](Chain) — steps in
+order, each output passed on by name; Skills, tools, agents and your own
+functions mix freely. [Pool](Pool) — one Skill or Chain over many
+inputs at once; total time is the slowest item, not the sum.
+
+**Agents, by how hard the task is.** [Agent](Agent) runs one loop:
+each turn the model calls tools or answers, and `stop_when` decides when it
+ends. `mode="agile"` decides at every turn; `mode="waterfall"` writes a plan
+first, from a stronger `planner_model` if you like, and holds to it; `team=`
+lets it delegate to workers with conversations of their own. On τ²-bench a
+plain loop did best with a weak model and a planned run with a strong one.
+
+**Tools.** Search, fetch, decide, speech, transcription, images, embeddings,
+reranking, chunking, wait and gate — each made the same way,
+`search("exa").run(query)`. Any function becomes a tool with `@tool`; any REST
+API or MCP server goes into an agent in two lines.
+[All tools →](https://github.com/yaitio/aichain/blob/main/docs/reference/tools.md)
+
+**Utilities.** `Vectors` for a vector collection, `Shell` for one folder to
+browse, read, write and run commands in, `MCP` and `REST` for connections. Your
+code calls their methods; the agent gets only the methods that are tools.
+
+**Control and measurement.** Usage and cost on every result; `max_cost`, one
+budget in dollars across every step; permissions by risk class, and `approve=`
+for a person to decide; an [event for every step](control/observability.md);
+[Eval](control/eval.md) runs arms × cases × trials and reports accuracy,
+`Pass^k` and cost side by side.
+
+**Models.** <!-- g:provider-list -->**16 cloud providers + your own** — Anthropic, Black Forest Labs (FLUX), DeepSeek, Google AI, Kimi (Moonshot AI), Meta (Muse), MiniMax, Mistral AI, OpenAI, Perplexity, Qwen (DashScope), Recraft, StepFun, xAI, Xiaomi (MiMo), Z.ai (GLM)<!-- /g:provider-list -->, and any [private OpenAI-compatible server](Private-Models)
+you run yourself (vLLM, Ollama, LM Studio, …), where nothing leaves your
+perimeter. Text and vision are [models](Model); image generation
+is a [tool](https://github.com/yaitio/aichain/blob/main/docs/tools/media.md).
 
 <!-- g:modalities -->
 | Modality | Providers |
 |---|---|
-| **Text → Text** | Anthropic, DeepSeek, Google AI, Kimi (Moonshot AI), OpenAI, Perplexity, Qwen (DashScope), xAI, [your own private server](Private-Models) |
-| **Text → Image** | Black Forest Labs (FLUX), Google AI, OpenAI, Qwen (DashScope), Recraft, Reve, xAI |
-| **Image → Text** | Anthropic, Google AI, Kimi (Moonshot AI), OpenAI, Qwen (DashScope), xAI |
-| **Image → Image** | Black Forest Labs (FLUX), Google AI, OpenAI, Qwen (DashScope), Recraft, Reve, xAI |
-| **Web search** (a tool) | `searchBrave`, `searchOpenAI`, `searchPerplexity`, `searchSerp` |
+| **Text → Text** | Anthropic, DeepSeek, Google AI, Kimi (Moonshot AI), Meta (Muse), MiniMax, Mistral AI, OpenAI, Perplexity, Qwen (DashScope), StepFun, xAI, Xiaomi (MiMo), Z.ai (GLM), [your own private server](Private-Models) |
+| **Text → Image** | Black Forest Labs (FLUX), Google AI, OpenAI, Qwen (DashScope), Recraft, xAI |
+| **Image → Text** | Anthropic, Google AI, Kimi (Moonshot AI), Meta (Muse), MiniMax, Mistral AI, OpenAI, Qwen (DashScope), StepFun, xAI, Xiaomi (MiMo), Z.ai (GLM) |
+| **Image → Image** | Black Forest Labs (FLUX), Google AI, OpenAI, Qwen (DashScope), Recraft, xAI |
+| **Web search** (a tool) | `searchBrave`, `searchExa`, `searchFirecrawl`, `searchParallel`, `searchPerplexity`, `searchTavily` |
 <!-- /g:modalities -->
 
 ---
 
-## Why a gateway instead of calling providers directly?
+## How these pages are organised
 
-| Without aichain | With aichain |
+| | |
 |---|---|
-| Different request format per provider | One universal message format for all |
-| Different response parsing per provider | One `skill.run()` returns clean Python |
-| Switching models requires rewriting code | Change the model name, nothing else |
-| Building pipelines is manual glue code | Chain wires steps together automatically |
-| Tool-using loops are hand-rolled per project | Agent runs one loop: tools or an answer each turn, `stop_when` decides the end |
+| **Start** | [Installation](Installation) · [Quickstart](Quickstart) — five minutes, four steps · [Concepts](Concepts) — six ideas, one screen each · [Migrating to 4.0](start/migrating-to-4.md) |
+| **Guides** — what each part is for, why it is built the way it is, how to use it well | [Pipelines](Skill) · [Agents](Agent) · [Tools](Tools) · [Utilities](https://github.com/yaitio/aichain/blob/main/docs/utilities/index.md) · [Cost](control/cost-and-budget.md) · [Permissions](control/permissions.md) · [Observability](control/observability.md) · [Eval](control/eval.md) · [Models](Model) |
+| **The three promises** | [Build with your coding agent](with-your-agent.md) · [From laptop to production](production.md) · [Never in silence](Model#never-in-silence) |
+| **[API](Home)** | every class, function and parameter — generated from the code, so it cannot drift from it |
+| **[Reference](Home)** | data: the model registry, what each provider does with each option, environment variables, the YAML schema |
 
----
-
-## The programmable layer
-
-The gateway becomes useful through five building blocks you compose in plain Python:
-
-**[Model](Model)** — the routing layer. Auto-detects the provider from the model name and handles all serialisation differences.
-
-**[Skill](Skill)** — a reusable task: one model + one prompt template + one output format. Supports text, JSON, and validated JSON Schema outputs.
-
-**[Tool](Tools)** — a Python function with a declared interface. Connects the gateway to the real world: web search, file conversion, external APIs.
-
-**[Chain](Chain)** — a sequential pipeline. Each step's output flows forward as named variables. Mixes Skills, Tools, and Agents freely.
-
-**[Pool](Pool)** — run one Skill or Chain across many inputs in parallel. Total time is the slowest item, not the sum.
-
-**[Agent](Agent)** — one loop: each turn the model calls tools or answers, and `stop_when` decides when the run ends. Runs inside a Chain or standalone.
-
-**[State](State)** — park a run until an external signal (human, webhook, cron) and resume it later, even in another process: a `Wait`/`Gate` step in a Chain, or the same tool in an agent's hands, with a `store=`.
-
-**[Eval](primitives/eval.md)** — run the same cases through several models, prompts or modes, several times each, and get accuracy, reliability and cost side by side. Reports on other benchmarks' data too.
-
----
-
-## What's in the box
-
-<!-- g:provider-list -->**11 cloud providers + your own** — Anthropic, Black Forest Labs (FLUX), DeepSeek, Google AI, Kimi (Moonshot AI), OpenAI, Perplexity, Qwen (DashScope), Recraft, Reve, xAI<!-- /g:provider-list -->, and any [private OpenAI-compatible server](Private-Models) you run yourself (vLLM, Ollama, LM Studio, …)
-
-**Built-in tools** — web search (Perplexity, Brave, SerpAPI, OpenAI), file conversion (Markdown / HTML / PDF / text), speech (TTS / STT), embeddings, vector DB, REST API, and `Wait` / `Gate` suspend tools
-
-**Full persistence** — Skills and Chains serialise to YAML. API keys are never stored.
-
----
-
-## Requirements
-
-- Python 3.10+
-- At least one provider API key
-- `pip install pyyaml` for YAML save/load
-
-See [Installation](Installation) for optional dependencies and setup.
-
----
-
-## Where to go next
-
-- **Set up and verify** → [Installation](Installation)
-- **First working example** → [Quickstart](Quickstart)
-- **Understand the design** → [Concepts](Concepts)
-- **All model options** → [Models](Model)
-- **Why it is built this way** → design notes: [the default agent](design/default-agent.md) · [streaming to a UI](design/streaming-to-a-ui.md) · [image editing](design/image-edit.md) · [the 2026-09-13 audit](design/audit-2026-09-13.md) and its [cleanup plan](design/cleanup-plan-2026-09-13.md)
+Why it is built this way, in the design notes:
+[the default agent](../design/default-agent.md) ·
+[the tool convention](../design/tool-convention.md) ·
+[streaming to a UI](../design/streaming-to-a-ui.md) ·
+[image editing](../design/image-edit.md).

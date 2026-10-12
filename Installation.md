@@ -1,66 +1,34 @@
 # Installation
 
-## Library
-
 ```bash
 pip install yait-aichain
 ```
 
-Optional extras — install only what you need:
+One dependency comes with it, `urllib3`, which most Python environments
+already have — and on Python 3.10 `tomli`, since the standard library reads
+TOML only from 3.11. Nothing else is installed until you use what needs it — a
+library meant to run in a serverless function cannot bring a hundred
+megabytes it might not use.
 
-```bash
-pip install yait-aichain[convert]   # file/URL → Markdown (markitdown)
-pip install yait-aichain[yaml]      # save & load Skills and Chains (pyyaml)
-pip install yait-aichain[mcp]       # MCP server integration (fastmcp)
-pip install yait-aichain[all]       # everything above
-```
+## Extras, when you need them
 
-Or install extras individually:
-
-```bash
-pip install markitdown   # file/URL → Markdown
-pip install pyyaml       # Skill.save() / Chain.save() / load()
-pip install fastmcp      # MCP server integration
-```
-
----
-
-## Dependencies
-
-All HTTP calls use `urllib3`. It ships with most Python environments — if missing:
-
-```bash
-pip install urllib3
-```
-
-### Optional — by feature
-
-| Feature | Package | Install |
+| You use | Install | Brings |
 |---|---|---|
-| URL / file → Markdown | markitdown | `pip install markitdown` |
-| Save & load Skills/Chains | pyyaml | `pip install pyyaml` |
-| MCP server tools | fastmcp | `pip install fastmcp` |
-| HTML export | mistletoe | `pip install mistletoe` |
-| PDF export | weasyprint | `pip install weasyprint` |
+| `Skill.save()` / `Chain.save()` and `load()` | `pip install "yait-aichain[yaml]"` | `pyyaml` |
+| the `MCP` utility | `pip install "yait-aichain[mcp]"` | `fastmcp` |
+| `fetch("local")` — reading a page on this machine | `pip install "yait-aichain[fetch]"` | `markitdown` |
+| all three | `pip install "yait-aichain[all]"` | |
 
-#### WeasyPrint system libraries (macOS)
+A vector store's own client — Chroma, Pinecone, Qdrant — is installed only if
+you use that backend. Converting files to Markdown, HTML or PDF left the
+library in 3.8.0; the cookbooks show it done with MarkItDown, mistletoe and
+WeasyPrint directly.
 
-WeasyPrint needs Pango and GLib. Install with Homebrew:
+## Keys
 
-```bash
-brew install pango glib
-export DYLD_LIBRARY_PATH="$(brew --prefix)/lib:$DYLD_LIBRARY_PATH"
-```
-
-Add the `export` line to your `~/.zshrc` to make it permanent.
-
----
-
-## API keys
-
-Set keys only for the providers you use — or none at all: a model you host
-yourself needs no key and sends nothing outside your network. See
-[Private models](Private-Models).
+Set keys only for the providers and services you use — or none at all: a model
+on your own server needs no key and sends nothing outside your network.
+→ [Private models](Private-Models)
 
 <!-- g:install-keys -->
 | Service | Environment variable | Get a key |
@@ -70,56 +38,42 @@ yourself needs no key and sends nothing outside your network. See
 | DeepSeek | `DEEPSEEK_API_KEY` | <https://platform.deepseek.com/api_keys> |
 | Google AI | `GOOGLE_AI_API_KEY` | <https://aistudio.google.com/app/apikey> |
 | Kimi (Moonshot AI) | `MOONSHOT_API_KEY` | <https://platform.kimi.ai/> |
+| Meta (Muse) | `META_API_KEY` | <https://dev.meta.ai> |
+| MiniMax | `MINIMAX_API_KEY` | <https://platform.minimax.io> |
+| Mistral AI | `MISTRAL_API_KEY` | <https://console.mistral.ai/api-keys> |
 | OpenAI | `OPENAI_API_KEY` | <https://platform.openai.com/api-keys> |
 | Perplexity | `PERPLEXITY_API_KEY` | <https://www.perplexity.ai/settings/api> |
 | Qwen (DashScope) | `DASHSCOPE_API_KEY` | <https://dashscope.aliyuncs.com> |
 | Recraft | `RECRAFT_API_TOKEN` | — |
-| Reve | `REVE_API_KEY` | — |
+| StepFun | `STEPFUN_API_KEY` | <https://platform.stepfun.ai> |
 | xAI | `XAI_API_KEY` | <https://console.x.ai/> |
+| Xiaomi (MiMo) | `MIMO_API_KEY` | <https://platform.xiaomimimo.com> |
+| Z.ai (GLM) | `ZAI_API_KEY` | <https://z.ai/manage-apikey/apikey-list> |
 | Brave Search | `BRAVE_SEARCH_API_KEY` | <https://brave.com/search/api> |
-| SerpAPI | `SERPAPI_API_KEY` | <https://serpapi.com> |
 | Cohere | `COHERE_API_KEY` | <https://dashboard.cohere.com> |
+| TypeSafe | `TYPESAFE_API_KEY` | <https://console.typesafe.ai> |
+| Exa | `EXA_API_KEY` | <https://dashboard.exa.ai/api-keys> |
+| Firecrawl | `FIRECRAWL_API_KEY` | <https://www.firecrawl.dev/app/api-keys> |
+| Tavily | `TAVILY_API_KEY` | <https://app.tavily.com> |
+| Parallel | `PARALLEL_API_KEY` | <https://platform.parallel.ai> |
 | Voyage | `VOYAGE_API_KEY` | <https://dash.voyageai.com> |
 <!-- /g:install-keys -->
 
-Set for the current session:
+The library does not read `.env` files by itself:
 
 ```bash
-export ANTHROPIC_API_KEY="sk-ant-..."
-export OPENAI_API_KEY="sk-..."
+set -a && source .env && set +a
 ```
 
-Or put them all in a `.env` file:
+Keys are never written by `save()`; a saved Skill or Chain names its model, and
+the key is read from the environment again when it is loaded. Every variable,
+and which tool reads which: [Environment variables](https://github.com/yaitio/aichain/blob/main/docs/reference/environment-variables.md).
+
+## Check it works
 
 ```bash
-# .env
-export ANTHROPIC_API_KEY="sk-ant-..."
-export OPENAI_API_KEY="sk-..."
-export GOOGLE_AI_API_KEY="AIza..."
+python -c "from yait_aichain import Model, Skill; print('ok')"
+python examples/01_skill.py          # one real call; needs ANTHROPIC_API_KEY
 ```
 
-```bash
-source .env
-```
-
-> Keys are **never** written to YAML files by `save()`. They are always resolved from environment variables at load time.
-
----
-
-## Verify installation
-
-```bash
-python -c "from models import Model; from skills import Skill; print('OK')"
-```
-
-Or run a live example (requires `ANTHROPIC_API_KEY`):
-
-```bash
-python examples/simple/01_skill.py
-```
-
-Expected output:
-```
-Machine learning is a branch of artificial intelligence that enables computers
-to learn from data and improve their performance without being explicitly programmed.
-```
+Python 3.10 or later; the library is tested on 3.10 through 3.14.
