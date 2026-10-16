@@ -28,12 +28,26 @@ The runner can be a whole Chain, so each item runs its own pipeline — fetch,
 then summarise — independently of the others. A Chain or an Agent runner
 contributes its `.output` to the results.
 
+A Tool runner is called with the item's variables that match its declared
+`parameters`; a Pool refuses to start when the tool's `run()` needs arguments
+none of them can pass, rather than return a list of `None`. An Agent runner
+takes its task from the item's `"task"`, and an agent that parks returns its
+`SuspendedResult` as that item's output.
+
 ## Concurrency is a cap, not a count
 
 `max_flows` is how many items are in flight at once, not how many there are:
 a thousand items with `max_flows=10` run ten at a time. The right number is
 set by the provider's rate limit, not by the machine — past it, calls start
 coming back 429 and the retries cost more time than the parallelism saved.
+
+Every worker calls `run()` on the **same** runner. A Skill, a Tool or a Chain
+keeps its run local, so that is safe — a Chain's `history` attribute shows
+whichever item finished last, so read the pool's results instead. An **Agent**
+keeps the run in flight on the instance — the run id its events carry,
+`last_result`, a parked run's document — so concurrent items overwrite each
+other's. Each item's result is still its own; for events and parking that can
+be told apart, give each item its own Agent.
 
 ## When an item fails
 
@@ -58,6 +72,11 @@ forty-nine. A failed item is `None` in the results and its error is in
 to read from another thread while the pool works — enough for a progress bar.
 After the run, read the results, not the status.
 
+`pool.history` holds one record per item: its `index`, `variables`, `status`,
+`output`, `error` and `duration`. An item a stop, a raise or an attention
+beacon kept from starting is `CANCELLED`, with the reason in `error`, so a
+loop waiting for every item to finish does end.
+
 ## One budget for all of it
 
 `max_cost=` is one ceiling in dollars shared by every item. The items run at
@@ -69,5 +88,5 @@ item that would begin past it fails with the budget's reason, handled by
 
 ---
 
-▶ [`examples/11_pool.py`](https://github.com/yaitio/aichain/blob/main/examples/11_pool.py) ·
-[`examples/12_pool_chain.py`](https://github.com/yaitio/aichain/blob/main/examples/12_pool_chain.py)
+▶ [`examples/25_pool.py`](https://github.com/yaitio/aichain/blob/main/examples/25_pool.py) ·
+[`examples/26_pool_chain.py`](https://github.com/yaitio/aichain/blob/main/examples/26_pool_chain.py)

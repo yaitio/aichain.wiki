@@ -49,7 +49,9 @@ and a reader can see exactly what the model was told and when.
 
 ## Tools, and three it may be given
 
-The agent offers each tool's name, description and schema, and checks every
+The agent offers each tool's name, description and schema in the provider's
+own `tools` field, and the calls come back typed — not as JSON the model was
+asked to write into its text, which weak models get wrong. It checks every
 call against the schema before it runs: a missing argument or an unknown key
 comes back to the model as a message it can correct, not as a crash. Beside
 your tools it may get three of its own:
@@ -80,11 +82,23 @@ and the same system prompt, a plain loop scored best with open-weight models
 model and an asset on a strong one; measure on yours before settling.
 → [Eval](../control/eval.md)
 
-`team=[historian, chemist]` delegates only to the agents named, each read by
+`team=[historian, chemist]` delegates only to the members named, each read by
 its `name` and `description`; `team={"members": [...], "extend": True, "max": 6}`
 also lets the lead add a member when none fits — one role made once and reused,
-within `max`. Members are held to the lead: its rules, its budget, its hooks. A worker's report comes
-back as the model's word, not as a checked fact, and the result says so.
+within `max`; `"max_delegations": 10` bounds the delegations of one run. A
+member may be a `Chain` as well as an agent: the lead reads its inputs from its
+`input_schema()` and gives them by name, and a chain that does exactly the job
+is the deterministic choice over an agent doing it by hand. Members are held to
+the lead: its rules, its budget, its hooks. A worker's report comes back as the
+model's word, not as a checked fact, and the result says so, with what it cost
+and how many steps it took — and a member with nothing the lead lacks that
+finished in one step is said to have cost more than doing it would have.
+
+```python
+reader = Chain([(fetch("local"), "page"), summarise], name="reader",
+               description="Reads a web page and summarises it")
+lead = Agent(Model("claude-haiku-5-5"), team={"members": [reader], "max_delegations": 5})
+```
 
 ## How a run ends
 
@@ -108,7 +122,7 @@ identical from outside.
 
 The loop is only as good as the model driving it. Asked to find a number
 between 1 and 1000 in fifteen probes
-([`examples/22_goal_mode.py`](https://github.com/yaitio/aichain/blob/main/examples/22_goal_mode.py)), one model ran a
+([`examples/28_agent_stop.py`](https://github.com/yaitio/aichain/blob/main/examples/28_agent_stop.py)), one model ran a
 clean binary search and finished in nine; a smaller one bisected for a while,
 then fell into counting up by one and hit the ceiling. Same harness both
 times — which is what the stop conditions are for.
@@ -143,7 +157,9 @@ what was attempted, each entry marked `check` when code verified it and
 
 ---
 
-▶ [`examples/13_agent.py`](https://github.com/yaitio/aichain/blob/main/examples/13_agent.py) ·
-[`examples/14_agent_tools.py`](https://github.com/yaitio/aichain/blob/main/examples/14_agent_tools.py) ·
-[`examples/15_agent_orchestrator.py`](https://github.com/yaitio/aichain/blob/main/examples/15_agent_orchestrator.py) ·
-[`examples/22_goal_mode.py`](https://github.com/yaitio/aichain/blob/main/examples/22_goal_mode.py)
+▶ [`examples/27_agent.py`](https://github.com/yaitio/aichain/blob/main/examples/27_agent.py) ·
+[`examples/28_agent_stop.py`](https://github.com/yaitio/aichain/blob/main/examples/28_agent_stop.py) ·
+[`examples/29_agent_stream.py`](https://github.com/yaitio/aichain/blob/main/examples/29_agent_stream.py) ·
+[`examples/30_agent_team.py`](https://github.com/yaitio/aichain/blob/main/examples/30_agent_team.py) ·
+[`examples/32_agent_pause.py`](https://github.com/yaitio/aichain/blob/main/examples/32_agent_pause.py) ·
+[`examples/33_agent_step.py`](https://github.com/yaitio/aichain/blob/main/examples/33_agent_step.py)

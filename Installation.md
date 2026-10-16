@@ -17,7 +17,6 @@ megabytes it might not use.
 | `Skill.save()` / `Chain.save()` and `load()` | `pip install "yait-aichain[yaml]"` | `pyyaml` |
 | the `MCP` utility | `pip install "yait-aichain[mcp]"` | `fastmcp` |
 | `fetch("local")` reading a PDF | `pip install "yait-aichain[fetch]"` | `pypdf` |
-| transcribing a file over a provider's size limit | `pip install "yait-aichain[audio]"` | `pydub` (and `audioop-lts` on 3.13+) |
 | all of them | `pip install "yait-aichain[all]"` | |
 
 `fetch("local")` reads HTML with the standard library; until 4.0 it brought
@@ -42,6 +41,7 @@ on your own server needs no key and sends nothing outside your network.
 | DeepSeek | `DEEPSEEK_API_KEY` | <https://platform.deepseek.com/api_keys> |
 | Google AI | `GOOGLE_AI_API_KEY` | <https://aistudio.google.com/app/apikey> |
 | Kimi (Moonshot AI) | `MOONSHOT_API_KEY` | <https://platform.kimi.ai/> |
+| Krea | `KREA_API_KEY` | — |
 | Meta (Muse) | `META_API_KEY` | <https://dev.meta.ai> |
 | MiniMax | `MINIMAX_API_KEY` | <https://platform.minimax.io> |
 | Mistral AI | `MISTRAL_API_KEY` | <https://console.mistral.ai/api-keys> |
@@ -53,6 +53,7 @@ on your own server needs no key and sends nothing outside your network.
 | xAI | `XAI_API_KEY` | <https://console.x.ai/> |
 | Xiaomi (MiMo) | `MIMO_API_KEY` | <https://platform.xiaomimimo.com> |
 | Z.ai (GLM) | `ZAI_API_KEY` | <https://z.ai/manage-apikey/apikey-list> |
+| OpenRouter | `OPENROUTER_API_KEY` | <https://openrouter.ai/settings/keys> |
 | Brave Search | `BRAVE_SEARCH_API_KEY` | <https://brave.com/search/api> |
 | Cohere | `COHERE_API_KEY` | <https://dashboard.cohere.com> |
 | TypeSafe | `TYPESAFE_API_KEY` | <https://console.typesafe.ai> |
