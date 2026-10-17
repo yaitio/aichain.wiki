@@ -25,34 +25,38 @@ registry.accepts("openai")                   # the options this provider has a c
 | `text-to-image` | Text prompt → image. |
 | `image-to-text` | Image (+ optional text) → text response. |
 | `image-to-image` | Image (+ instruction) → edited image. |
+| `text-to-video` | Text prompt → video, through the `video()` tool. |
+| `image-to-video` | Image (as the first frame) + prompt → video, through `video()`. |
 
 ## Providers
 
-`anthropic`, `bfl`, `deepseek`, `google`, `kimi`, `krea`, `meta`, `minimax`, `mistral`, `openai`, `perplexity`, `qwen`, `recraft`, `stepfun`, `xai`, `xiaomi`, `zai`.
+`anthropic`, `bfl`, `byteplus`, `deepseek`, `google`, `kimi`, `kling`, `krea`, `meta`, `minimax`, `mistral`, `openai`, `perplexity`, `qwen`, `recraft`, `stepfun`, `xai`, `xiaomi`, `zai`.
 
 The `private` provider is registry-less by design: its catalogue belongs to the server you run (vLLM, Ollama, LM Studio, …), so any name it serves works and none is listed here. See [Private models](Private-Models).
 
 `openrouter` is registry-less too: it serves its own catalogue, named after the prefix — `Model("openrouter/vendor/model")` — and bills in the response, key `OPENROUTER_API_KEY`.
 
-| Provider | `text-to-text` | `text-to-image` | `image-to-text` | `image-to-image` |
-|---|---|---|---|---|
-| Anthropic | 14 | — | 14 | — |
-| Black Forest Labs (FLUX) | — | 11 | — | 2 |
-| DeepSeek | 4 | — | — | — |
-| Google AI | 6 | 5 | 6 | 5 |
-| Kimi (Moonshot AI) | 4 | — | 1 | — |
-| Krea | — | 4 | — | 1 |
-| Meta (Muse) | 5 | — | 5 | — |
-| MiniMax | 8 | — | 1 | — |
-| Mistral AI | 8 | — | 6 | — |
-| OpenAI | 20 | 7 | 20 | 7 |
-| Perplexity | 4 | — | — | — |
-| Qwen (DashScope) | 13 | 2 | 3 | 3 |
-| Recraft | — | 9 | — | 3 |
-| StepFun | 4 | — | 2 | — |
-| xAI | 14 | 3 | 13 | 3 |
-| Xiaomi (MiMo) | 3 | — | 3 | — |
-| Z.ai (GLM) | 11 | — | 2 | — |
+| Provider | `text-to-text` | `text-to-image` | `image-to-text` | `image-to-image` | `text-to-video` | `image-to-video` |
+|---|---|---|---|---|---|---|
+| Anthropic | 14 | — | 14 | — | — | — |
+| Black Forest Labs (FLUX) | — | 11 | — | 2 | — | — |
+| BytePlus | 4 | 5 | 4 | 5 | 6 | 6 |
+| DeepSeek | 4 | — | — | — | — | — |
+| Google AI | 6 | 5 | 6 | 5 | 3 | 3 |
+| Kimi (Moonshot AI) | 4 | — | 1 | — | — | — |
+| Kling | — | 2 | — | 2 | 2 | 2 |
+| Krea | — | 4 | — | 1 | — | — |
+| Meta (Muse) | 5 | — | 5 | — | — | — |
+| MiniMax | 8 | — | 1 | — | 2 | 2 |
+| Mistral AI | 8 | — | 6 | — | — | — |
+| OpenAI | 20 | 7 | 20 | 7 | — | — |
+| Perplexity | 4 | — | — | — | — | — |
+| Qwen (DashScope) | 13 | 2 | 3 | 3 | 4 | 3 |
+| Recraft | — | 9 | — | 3 | — | — |
+| StepFun | 4 | — | 2 | — | — | — |
+| xAI | 14 | 3 | 13 | 3 | 2 | 2 |
+| Xiaomi (MiMo) | 3 | — | 3 | — | — | — |
+| Z.ai (GLM) | 11 | — | 2 | — | — | — |
 
 ---
 
@@ -129,6 +133,72 @@ flux-kontext-pro  # per_image $0.04
 
 ---
 
+## BytePlus
+
+`provider = "byteplus"` · key `BYTEPLUS_API_KEY`
+
+### `text-to-text`
+
+```
+dola-seed-2-1-turbo-260628  # $0.5 in / $2.5 out per 1M tokens
+seed-2-0-lite-260428        # $0.25 in / $2 out per 1M tokens
+seed-2-0-mini-260428        # $0.1 in / $0.4 out per 1M tokens
+seed-2-0-pro-260328         # $0.5 in / $3 out per 1M tokens
+```
+
+### `text-to-image`
+
+```
+dola-seedream-5-0-flash-260915  # per_image $0.018
+dola-seedream-5-0-pro-260628    # per_image $0.045
+seedream-4-0-250828             # per_image $0.03
+seedream-4-5-251128             # per_image $0.04
+seedream-5-0-260128             # per_image $0.035
+```
+
+### `image-to-text`
+
+```
+dola-seed-2-1-turbo-260628  # $0.5 in / $2.5 out per 1M tokens
+seed-2-0-lite-260428        # $0.25 in / $2 out per 1M tokens
+seed-2-0-mini-260428        # $0.1 in / $0.4 out per 1M tokens
+seed-2-0-pro-260328         # $0.5 in / $3 out per 1M tokens
+```
+
+### `image-to-image`
+
+```
+dola-seedream-5-0-flash-260915  # per_image $0.018
+dola-seedream-5-0-pro-260628    # per_image $0.045
+seedream-4-0-250828             # per_image $0.03
+seedream-4-5-251128             # per_image $0.04
+seedream-5-0-260128             # per_image $0.035
+```
+
+### `text-to-video`
+
+```
+dreamina-seedance-2-0-260128       # per_second {'480p': 0.07, '720p': 0.15, '1080p': 0.37, '4k': 0.78}
+dreamina-seedance-2-0-fast-260128  # per_second {'480p': 0.06, '720p': 0.12}
+dreamina-seedance-2-0-mini-260615  # per_second {'480p': 0.04, '720p': 0.08}
+dreamina-seedance-2-5-260628       # per_second {'480p': 0.103, '720p': 0.231, '1080p': 0.569}
+seedance-1-0-pro-250528            # per_second {'480p': 0.024, '720p': 0.052, '1080p': 0.122}
+seedance-1-0-pro-fast-251015       # per_second {'480p': 0.0097, '720p': 0.021, '1080p': 0.049}
+```
+
+### `image-to-video`
+
+```
+dreamina-seedance-2-0-260128       # per_second {'480p': 0.07, '720p': 0.15, '1080p': 0.37, '4k': 0.78}
+dreamina-seedance-2-0-fast-260128  # per_second {'480p': 0.06, '720p': 0.12}
+dreamina-seedance-2-0-mini-260615  # per_second {'480p': 0.04, '720p': 0.08}
+dreamina-seedance-2-5-260628       # per_second {'480p': 0.103, '720p': 0.231, '1080p': 0.569}
+seedance-1-0-pro-250528            # per_second {'480p': 0.024, '720p': 0.052, '1080p': 0.122}
+seedance-1-0-pro-fast-251015       # per_second {'480p': 0.0097, '720p': 0.021, '1080p': 0.049}
+```
+
+---
+
 ## DeepSeek
 
 `provider = "deepseek"` · key `DEEPSEEK_API_KEY`
@@ -190,6 +260,22 @@ gemini-3.1-flash-lite-image  # per_image $0.0336
 gemini-nano-banana-2.1       # per_image $0.0336
 ```
 
+### `text-to-video`
+
+```
+veo-3.1-fast-generate-preview  # per_second {'720p': 0.1, '1080p': 0.12, '4k': 0.3}
+veo-3.1-generate-preview       # per_second {'720p': 0.4, '1080p': 0.4, '4k': 0.6}
+veo-3.1-lite-generate-preview  # per_second {'720p': 0.05, '1080p': 0.08}
+```
+
+### `image-to-video`
+
+```
+veo-3.1-fast-generate-preview  # per_second {'720p': 0.1, '1080p': 0.12, '4k': 0.3}
+veo-3.1-generate-preview       # per_second {'720p': 0.4, '1080p': 0.4, '4k': 0.6}
+veo-3.1-lite-generate-preview  # per_second {'720p': 0.05, '1080p': 0.08}
+```
+
 ---
 
 ## Kimi (Moonshot AI)
@@ -209,6 +295,40 @@ kimi-k3                   # $3 in / $15 out per 1M tokens
 
 ```
 kimi-k2.6  # $0.95 in / $4 out per 1M tokens
+```
+
+---
+
+## Kling
+
+`provider = "kling"` · key `KLING_API_KEY`
+
+### `text-to-image`
+
+```
+kling-v2-1  # per_image $0.014
+kling-v3    # per_image $0.028
+```
+
+### `image-to-image`
+
+```
+kling-v2-1  # per_image $0.014
+kling-v3    # per_image $0.028
+```
+
+### `text-to-video`
+
+```
+kling-3.0        # per_second {'720p': 0.084, '1080p': 0.112, '4k': 0.42}
+kling-3.0-turbo  # per_second {'720p': 0.112, '1080p': 0.14}
+```
+
+### `image-to-video`
+
+```
+kling-3.0        # per_second {'720p': 0.084, '1080p': 0.112, '4k': 0.42}
+kling-3.0-turbo  # per_second {'720p': 0.112, '1080p': 0.14}
 ```
 
 ---
@@ -281,6 +401,20 @@ MiniMax-M3              # $0.3 in / $1.2 out per 1M tokens
 
 ```
 MiniMax-M3  # $0.3 in / $1.2 out per 1M tokens
+```
+
+### `text-to-video`
+
+```
+MiniMax-H3      # per_second {'768p': 0.08, '2k': 0.13}
+MiniMax-H3-Max  # per_second {'480p': 0.05, '768p': 0.08}
+```
+
+### `image-to-video`
+
+```
+MiniMax-H3      # per_second {'768p': 0.08, '2k': 0.13}
+MiniMax-H3-Max  # per_second {'480p': 0.05, '768p': 0.08}
 ```
 
 ---
@@ -455,6 +589,23 @@ qwen-image-edit-max   # per_image $0.075
 qwen-image-edit-plus  # per_image $0.03
 ```
 
+### `text-to-video`
+
+```
+wan2.2-t2v-plus     # per_second {'480p': 0.02, '1080p': 0.1}
+wan2.7-t2v          # per_second {'720p': 0.1, '1080p': 0.15}
+wan3.0-video        # per_second {'480p': 0.05, '720p': 0.1, '1080p': 0.2}
+wan3.0-video-prime  # per_second {'480p': 0.068, '720p': 0.14, '1080p': 0.28}
+```
+
+### `image-to-video`
+
+```
+wan2.7-i2v          # per_second {'720p': 0.1, '1080p': 0.15}
+wan3.0-video        # per_second {'480p': 0.05, '720p': 0.1, '1080p': 0.2}
+wan3.0-video-prime  # per_second {'480p': 0.068, '720p': 0.14, '1080p': 0.28}
+```
+
 ---
 
 ## Recraft
@@ -562,6 +713,20 @@ grok-4.7                      # $2 in / $6 out per 1M tokens
 grok-imagine-image          # per_image $0.02
 grok-imagine-image-2.0      # per_image $0.04
 grok-imagine-image-quality  # per_image $0.05
+```
+
+### `text-to-video`
+
+```
+grok-imagine-video-1.5       # per_second $0.08
+grok-imagine-video-1.5-lite  # per_second $0.02
+```
+
+### `image-to-video`
+
+```
+grok-imagine-video-1.5       # per_second $0.08
+grok-imagine-video-1.5-lite  # per_second $0.02
 ```
 
 ---
@@ -684,8 +849,8 @@ Importable from `models.registry`:
 <!-- g:registry-constants -->
 | Name | Value |
 |---|---|
-| `TASKS` | `('text-to-text', 'text-to-image', 'image-to-text', 'image-to-image')` |
-| `PROVIDERS` | `('anthropic', 'bfl', 'deepseek', 'google', 'kimi', 'krea', 'meta', 'minimax', 'mistral', 'openai', 'perplexity', 'qwen', 'recraft', 'stepfun', 'xai', 'xiaomi', 'zai')` |
+| `TASKS` | `('text-to-text', 'text-to-image', 'image-to-text', 'image-to-image', 'text-to-video', 'image-to-video')` |
+| `PROVIDERS` | `('anthropic', 'bfl', 'byteplus', 'deepseek', 'google', 'kimi', 'kling', 'krea', 'meta', 'minimax', 'mistral', 'openai', 'perplexity', 'qwen', 'recraft', 'stepfun', 'xai', 'xiaomi', 'zai')` |
 | `OPTIONS` | `('temperature', 'top_p', 'top_k', 'max_tokens', 'reasoning', 'cache_control', 'cache_ttl')` |
 <!-- /g:registry-constants -->
 
